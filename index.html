@@ -16,14 +16,13 @@
   <style>
     :root {
       --shell: #c8c8c8;
-      --shell-light: #e4e4e4;
+      --shell-light: #e6e6e6;
       --shell-dark: #8e8e8e;
       --bezel: #222222;
       --stone-hi: #8a8d91;
       --stone-mid: #5d6065;
       --stone-lo: #36383b;
       --retro-red: #d91c2b;
-      --retro-red-dark: #8f0f19;
       --hud-gold: #f8e71c;
     }
 
@@ -38,9 +37,9 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #3a3d45 0%, #1c1d22 72%, #0e0f12 100%);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 15%, #3b3e47 0%, #1b1c22 72%, #0d0e11 100%);
       font-family: "Courier New", Courier, monospace;
       display: flex;
       align-items: center;
@@ -50,13 +49,12 @@
     /* Handheld Retro Console Shell */
     .console {
       position: relative;
-      width: min(98vw, 440px);
-      max-height: 99vh;
+      width: min(100vw, 450px);
       background: linear-gradient(155deg, var(--shell-light) 0%, var(--shell) 55%, #b2b2b2 100%);
       border-radius: 18px 18px 46px 18px;
-      padding: 8px 10px 12px 10px;
+      padding: calc(max(env(safe-area-inset-top, 0px), 24px) + 12px) 6px max(env(safe-area-inset-bottom, 0px), 22px) 6px;
       box-shadow:
-        inset 3px 3px 6px rgba(255, 255, 255, 0.7),
+        inset 3px 3px 6px rgba(255, 255, 255, 0.72),
         inset -4px -4px 8px rgba(0, 0, 0, 0.3),
         0 18px 45px rgba(0, 0, 0, 0.65),
         0 0 0 2px #7a7a7a;
@@ -76,28 +74,28 @@
       40%, 60% { transform: translate3d(6px, -4px, 0); }
     }
 
-    /* Header Badge */
+    /* Header Badge & Subscribe Me Pill */
     .header-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      margin-bottom: 6px;
     }
 
     .title-badge {
       font-weight: 900;
       font-size: 13px;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       color: var(--retro-red);
       border: 2px solid var(--retro-red);
       border-radius: 999px;
       padding: 2px 12px;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.38);
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
       white-space: nowrap;
     }
 
-    /* Single Compact Subscribe Me Pill */
     .subscribe-pill {
       display: inline-flex;
       align-items: center;
@@ -132,74 +130,65 @@
       position: relative;
       background: linear-gradient(160deg, #2d2d2d 0%, var(--bezel) 55%, #161616 100%);
       border-radius: 12px 12px 24px 12px;
-      padding: 8px;
+      padding: 8px 6px;
       box-shadow:
         inset 2px 2px 5px rgba(255, 255, 255, 0.1),
         inset -2px -2px 6px rgba(0, 0, 0, 0.75),
         0 2px 3px rgba(255, 255, 255, 0.45);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
     }
 
-    .lcd-row {
+    .screen-row {
       display: flex;
       flex-direction: row;
-      align-items: stretch;
+      align-items: flex-start;
       justify-content: center;
       gap: 6px;
-      min-height: 0;
     }
 
-    /* Board Flex Wrapper - CRITICAL 1:2 ASPECT RATIO LOCK */
-    .board-flex-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      min-width: 0;
-    }
-
+    /* Board Container with strict 1:2 aspect ratio */
     .board-container {
       position: relative;
+      flex: 1;
+      min-width: 0;
       aspect-ratio: 1 / 2;
-      width: auto;
-      height: 100%;
-      max-width: 100%;
-      max-height: 58vh;
-      display: block;
-      background: #08090c;
-      border: 4px solid var(--stone-mid);
+      max-height: 52vh;
+      margin: 0 auto;
+      background: #9ead86;
+      border: 2px solid #2c3e26;
       box-shadow:
         inset 2px 2px 0 var(--stone-lo),
         inset -2px -2px 0 var(--stone-hi),
         0 0 0 2px #111;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     canvas#gameCanvas {
+      width: 100%;
+      height: auto;
+      max-height: 52vh;
       aspect-ratio: 1 / 2;
-      width: auto;
-      height: 100%;
-      max-width: 100%;
-      max-height: 58vh;
+      object-fit: contain;
       display: block;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
     }
 
-    /* Narrow 68px Right HUD Sidebar */
+    /* Fixed 62px Right HUD Sidebar */
     .hud-sidebar {
-      width: 68px;
+      width: 62px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       background: #101216;
       border: 2px solid #3c3f46;
       border-radius: 6px;
-      padding: 6px 4px;
+      padding: 6px 3px;
       color: var(--hud-gold);
       text-align: center;
     }
@@ -213,14 +202,14 @@
     }
 
     .hud-label {
-      font-size: 9px;
+      font-size: 8px;
       font-weight: 700;
       color: #a9b0bd;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
 
     .hud-val {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 900;
       color: var(--hud-gold);
       word-break: break-all;
@@ -228,18 +217,17 @@
 
     .hud-val.white {
       color: #ffffff;
-      font-size: 10px;
     }
 
     .hud-val.cyan {
       color: #66f0ff;
-      font-size: 9px;
+      font-size: 8px;
     }
 
     canvas#nextCanvas {
+      width: 52px;
+      height: 52px;
       aspect-ratio: 1 / 1;
-      width: 56px;
-      height: 56px;
       display: block;
       background: #06070a;
       border: 1px solid #333842;
@@ -248,11 +236,11 @@
       image-rendering: pixelated;
     }
 
-    /* Golden Flash & Confetti FX */
+    /* Golden Flash & Celebration Banner */
     .flash-overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle, rgba(255, 240, 120, 0.9), rgba(255, 160, 0, 0.35));
+      background: radial-gradient(circle, rgba(255, 240, 120, 0.92), rgba(255, 160, 0, 0.35));
       opacity: 0;
       pointer-events: none;
       z-index: 15;
@@ -271,7 +259,7 @@
       background: linear-gradient(180deg, #ffea00, #ff6a00);
       color: #111;
       font-weight: 900;
-      font-size: 14px;
+      font-size: 13px;
       padding: 6px 10px;
       border: 2px solid #fff;
       border-radius: 6px;
@@ -305,7 +293,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 10px;
+      padding: 8px;
       color: var(--hud-gold);
       z-index: 25;
     }
@@ -315,7 +303,7 @@
     }
 
     .ov-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       letter-spacing: 1px;
       margin: 0 0 6px 0;
@@ -323,14 +311,14 @@
     }
 
     .ov-sub {
-      font-size: 10px;
+      font-size: 9px;
       line-height: 1.45;
       color: #ffffff;
       margin: 0 0 8px 0;
     }
 
     .ov-blink {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
       color: var(--hud-gold);
       animation: blink 1s steps(2, start) infinite;
@@ -343,7 +331,7 @@
 
     .reward-canvas {
       width: 100%;
-      max-width: 200px;
+      max-width: 190px;
       aspect-ratio: 4 / 3;
       height: auto;
       border: 2px solid var(--hud-gold);
@@ -357,13 +345,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: rgba(255, 215, 0, 0.12);
       border: 1px solid var(--hud-gold);
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 6px;
       margin: 4px 0;
-      width: 92%;
+      width: 94%;
     }
 
     .hs-entry.hidden {
@@ -371,10 +359,10 @@
     }
 
     .hs-input {
-      width: 110px;
+      width: 104px;
       padding: 4px 6px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       text-align: center;
       text-transform: uppercase;
@@ -388,9 +376,9 @@
 
     .ov-btn {
       font-family: inherit;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 900;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 4px;
       border: 1px solid var(--hud-gold);
       background: var(--hud-gold);
@@ -414,20 +402,20 @@
     .lb-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9px;
-      margin: 6px 0;
+      font-size: 8px;
+      margin: 4px 0;
       color: #fff;
     }
 
     .lb-table th {
       color: #aaa;
       border-bottom: 1px solid #444;
-      padding: 2px;
+      padding: 2px 1px;
       text-align: left;
     }
 
     .lb-table td {
-      padding: 3px 2px;
+      padding: 3px 1px;
       border-bottom: 1px solid #222;
     }
 
@@ -437,10 +425,71 @@
 
     .lb-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       margin-top: 6px;
       flex-wrap: wrap;
       justify-content: center;
+    }
+
+    /* Pill Row: SELECT, MUSIC, START, TOP */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      margin-top: 12px;
+      margin-bottom: 24px;
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .pill-btn {
+      width: 74px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #62646c, #323338);
+      border: 1px solid #1e1f22;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:active, .pill-btn.pressed {
+      transform: translateY(1px);
+      background: #27282c;
+    }
+
+    .pill-label {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #36373c;
+    }
+
+    .top-btn {
+      width: 74px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe066, #d49a00);
+      border: 1px solid #8a6200;
+      color: #2b1d00;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .top-btn:active {
+      transform: translateY(1px);
     }
 
     /* Enlarged iPhone Touch Controls */
@@ -448,7 +497,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 4px 0 4px;
+      padding: 0 6px;
       touch-action: manipulation;
     }
 
@@ -550,82 +599,20 @@
       transform: rotate(20deg);
     }
 
-    /* Middle Pill Row: SELECT, MUSIC, START + TOP */
-    .meta-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: nowrap;
-      padding-top: 2px;
-    }
-
-    .pill-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .pill-btn {
-      width: 74px;
-      height: 24px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #62646c, #323338);
-      border: 1px solid #1e1f22;
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .pill-btn:active, .pill-btn.pressed {
-      transform: translateY(1px);
-      background: #27282c;
-    }
-
-    .pill-label {
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: #36373c;
-    }
-
-    .top-btn {
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #ffe066, #d49a00);
-      border: 1px solid #8a6200;
-      color: #2b1d00;
-      font-family: inherit;
-      font-size: 10px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6);
-      touch-action: manipulation;
-      white-space: nowrap;
-    }
-
-    .top-btn:active {
-      transform: translateY(1px);
-    }
-
-    @media (max-height: 700px) {
-      .console { padding: 5px 8px 8px 8px; gap: 4px; }
-      .board-container, canvas#gameCanvas { max-height: 52vh; }
-      .dpad { width: 126px; height: 126px; }
-      .dpad-up, .dpad-down { left: 42px; width: 42px; height: 44px; }
-      .dpad-left, .dpad-right { top: 42px; width: 44px; height: 42px; }
-      .dpad-center { top: 42px; left: 42px; width: 42px; height: 42px; }
-      .ab-btn { width: 54px; height: 54px; }
-      .pill-btn { width: 64px; height: 22px; }
+    @media (max-width: 380px) {
+      .pill-btn, .top-btn { width: 64px; }
+      .dpad { width: 142px; height: 142px; }
+      .dpad-up, .dpad-down { left: 47px; width: 48px; height: 49px; }
+      .dpad-left, .dpad-right { top: 47px; width: 49px; height: 48px; }
+      .dpad-center { top: 47px; left: 47px; width: 48px; height: 48px; }
+      .ab-btn { width: 62px; height: 62px; }
     }
   </style>
 </head>
 <body>
 
 <div class="console" id="consoleShell">
-  <!-- Header & Single Compact Subscribe Me Pill -->
+  <!-- Header & Compact Subscribe Me Pill -->
   <div class="header-area">
     <div class="title-badge">Super Tetris by "iFixJapan"</div>
     <a class="subscribe-pill" href="https://www.youtube.com/@iFixJapan?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
@@ -638,80 +625,78 @@
 
   <!-- Dark LCD Bezel -->
   <div class="lcd-bezel">
-    <div class="lcd-row">
+    <div class="screen-row">
       <!-- Locked 1:2 Board Area -->
-      <div class="board-flex-wrap">
-        <div class="board-container">
-          <canvas id="gameCanvas" width="300" height="600"></canvas>
-          <div id="flashOverlay" class="flash-overlay"></div>
-          <div id="tetrisBanner" class="tetris-banner">TETRIS!!<br>I GOT YOU!</div>
+      <div class="board-container">
+        <canvas id="gameCanvas" width="300" height="600"></canvas>
+        <div id="flashOverlay" class="flash-overlay"></div>
+        <div id="tetrisBanner" class="tetris-banner">TETRIS!!<br>I GOT YOU!</div>
 
-          <!-- Title Overlay -->
-          <div id="titleOverlay" class="lcd-overlay">
-            <h1 class="ov-title">SUPER TETRIS</h1>
-            <p class="ov-sub" id="modeDesc">HALF-FULL MODE<br>CLEAR ALL BLOCKS<br>TO WIN A PRESENT!</p>
-            <div class="ov-blink">PRESS START</div>
+        <!-- Title Overlay -->
+        <div id="titleOverlay" class="lcd-overlay">
+          <h1 class="ov-title">SUPER TETRIS</h1>
+          <p class="ov-sub" id="modeDesc">HALF-FULL MODE<br>CLEAR ALL BLOCKS<br>TO WIN A PRESENT!</p>
+          <div class="ov-blink">PRESS START</div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="lcd-overlay hidden">
+          <h2 class="ov-title">PAUSED</h2>
+          <p class="ov-sub">PRESS START<br>TO RESUME</p>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameOverOverlay" class="lcd-overlay hidden">
+          <h2 class="ov-title">GAME OVER</h2>
+          <p class="ov-sub" id="gameOverStats">SCORE: 0<br>LINES: 0</p>
+          <div id="goHsEntry" class="hs-entry hidden">
+            <div style="font-size:9px;font-weight:900;">★ NEW HIGH SCORE! ★</div>
+            <input id="goHsInput" class="hs-input" type="text" maxlength="8" placeholder="NAME" />
+            <button id="goHsSave" class="ov-btn">SAVE</button>
           </div>
+          <div class="ov-blink">PRESS START</div>
+        </div>
 
-          <!-- Pause Overlay -->
-          <div id="pauseOverlay" class="lcd-overlay hidden">
-            <h2 class="ov-title">PAUSED</h2>
-            <p class="ov-sub">PRESS START<br>TO RESUME</p>
+        <!-- Victory Present Overlay -->
+        <div id="rewardOverlay" class="lcd-overlay hidden">
+          <h2 class="ov-title" style="font-size:11px;">PRESENT UNLOCKED!</h2>
+          <canvas id="rewardCanvas" class="reward-canvas" width="160" height="120"></canvas>
+          <div id="rewardCaption" style="font-size:8px;color:#fff;margin-bottom:4px;">APOLLO GOES TO THE MOON!</div>
+          <div id="rwHsEntry" class="hs-entry hidden">
+            <div style="font-size:9px;font-weight:900;">★ NEW HIGH SCORE! ★</div>
+            <input id="rwHsInput" class="hs-input" type="text" maxlength="8" placeholder="NAME" />
+            <button id="rwHsSave" class="ov-btn">SAVE</button>
           </div>
+          <div class="ov-blink" style="font-size:8px;">PRESS START: NEXT STAGE</div>
+        </div>
 
-          <!-- Game Over Overlay -->
-          <div id="gameOverOverlay" class="lcd-overlay hidden">
-            <h2 class="ov-title">GAME OVER</h2>
-            <p class="ov-sub" id="gameOverStats">SCORE: 0<br>LINES: 0</p>
-            <div id="goHsEntry" class="hs-entry hidden">
-              <div style="font-size:10px;font-weight:900;">★ NEW HIGH SCORE! ★</div>
-              <input id="goHsInput" class="hs-input" type="text" maxlength="8" placeholder="NAME" />
-              <button id="goHsSave" class="ov-btn">SAVE</button>
-            </div>
-            <div class="ov-blink">PRESS START</div>
+        <!-- Top 5 Leaderboard Overlay -->
+        <div id="lbOverlay" class="lcd-overlay hidden">
+          <h2 class="ov-title" style="font-size:12px;">🏆 TOP 5 SCORES</h2>
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>NAME</th>
+                <th>SCORE</th>
+                <th>MODE</th>
+                <th>LV</th>
+              </tr>
+            </thead>
+            <tbody id="lbBody"></tbody>
+          </table>
+          <div id="lbActionsDefault" class="lb-actions">
+            <button id="lbResetBtn" class="ov-btn danger">RESET</button>
+            <button id="lbCloseBtn" class="ov-btn">CLOSE</button>
           </div>
-
-          <!-- Victory Present Overlay -->
-          <div id="rewardOverlay" class="lcd-overlay hidden">
-            <h2 class="ov-title" style="font-size:12px;">PRESENT UNLOCKED!</h2>
-            <canvas id="rewardCanvas" class="reward-canvas" width="160" height="120"></canvas>
-            <div id="rewardCaption" style="font-size:9px;color:#fff;margin-bottom:4px;">APOLLO GOES TO THE MOON!</div>
-            <div id="rwHsEntry" class="hs-entry hidden">
-              <div style="font-size:9px;font-weight:900;">★ NEW HIGH SCORE! ★</div>
-              <input id="rwHsInput" class="hs-input" type="text" maxlength="8" placeholder="NAME" />
-              <button id="rwHsSave" class="ov-btn">SAVE</button>
-            </div>
-            <div class="ov-blink" style="font-size:9px;">PRESS START: NEXT STAGE</div>
-          </div>
-
-          <!-- Top 5 Leaderboard Overlay -->
-          <div id="lbOverlay" class="lcd-overlay hidden">
-            <h2 class="ov-title" style="font-size:14px;">🏆 TOP 5 SCORES</h2>
-            <table class="lb-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>NAME</th>
-                  <th>SCORE</th>
-                  <th>MODE</th>
-                  <th>LV</th>
-                </tr>
-              </thead>
-              <tbody id="lbBody"></tbody>
-            </table>
-            <div id="lbActionsDefault" class="lb-actions">
-              <button id="lbResetBtn" class="ov-btn danger">RESET</button>
-              <button id="lbCloseBtn" class="ov-btn">CLOSE</button>
-            </div>
-            <div id="lbActionsConfirm" class="lb-actions" style="display:none;">
-              <button id="lbConfirmResetBtn" class="ov-btn danger">YES, RESET</button>
-              <button id="lbCancelResetBtn" class="ov-btn ghost">CANCEL</button>
-            </div>
+          <div id="lbActionsConfirm" class="lb-actions" style="display:none;">
+            <button id="lbConfirmResetBtn" class="ov-btn danger">YES, RESET</button>
+            <button id="lbCancelResetBtn" class="ov-btn ghost">CANCEL</button>
           </div>
         </div>
       </div>
 
-      <!-- Narrow 68px Right HUD Sidebar -->
+      <!-- Fixed 62px Right HUD Sidebar -->
       <div class="hud-sidebar">
         <div class="hud-group">
           <div class="hud-label">NEXT</div>
@@ -738,6 +723,26 @@
           <div class="hud-val cyan" id="hudMode">HALF</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Pill Row: SELECT, MUSIC, START, TOP -->
+  <div class="meta-row">
+    <div class="pill-wrap">
+      <button class="pill-btn" id="btnSelect" aria-label="Select Mode"></button>
+      <div class="pill-label">SELECT</div>
+    </div>
+    <div class="pill-wrap">
+      <button class="pill-btn" id="btnMusic" aria-label="Music Track"></button>
+      <div class="pill-label" id="musicLabel">BGM 1</div>
+    </div>
+    <div class="pill-wrap">
+      <button class="pill-btn" id="btnStart" aria-label="Start or Pause"></button>
+      <div class="pill-label">START</div>
+    </div>
+    <div class="pill-wrap">
+      <button class="top-btn" id="btnTop" aria-label="Top 5 Scores">TOP</button>
+      <div class="pill-label">BEST</div>
     </div>
   </div>
 
@@ -768,26 +773,6 @@
         <button class="ab-btn" data-action="rotate" aria-label="A Rotate"></button>
         <div class="ab-label">A</div>
       </div>
-    </div>
-  </div>
-
-  <!-- Middle Pill Row -->
-  <div class="meta-row">
-    <div class="pill-wrap">
-      <button class="pill-btn" id="btnSelect" aria-label="Select Mode"></button>
-      <div class="pill-label">SELECT</div>
-    </div>
-    <div class="pill-wrap">
-      <button class="pill-btn" id="btnMusic" aria-label="Music Track"></button>
-      <div class="pill-label" id="musicLabel">MUSIC</div>
-    </div>
-    <div class="pill-wrap">
-      <button class="pill-btn" id="btnStart" aria-label="Start or Pause"></button>
-      <div class="pill-label">START</div>
-    </div>
-    <div class="pill-wrap">
-      <button class="top-btn" id="btnTop" aria-label="Top 5 Scores">TOP</button>
-      <div class="pill-label">BEST</div>
     </div>
   </div>
 </div>
@@ -840,7 +825,7 @@
 
   var COLS = 10;
   var ROWS = 20;
-  var BLOCK = 30; // 10*30 = 300, 20*30 = 600 (PERFECT 1:2 RATIO)
+  var BLOCK = 30; // 10*30 = 300, 20*30 = 600 (1:2 ratio)
 
   var MODE_HALF = 'HALF-FULL';
   var MODE_NORMAL = 'NORMAL';
@@ -904,9 +889,7 @@
   function saveScores(list) {
     try {
       localStorage.setItem(LB_KEY, JSON.stringify(list.slice(0, 5)));
-    } catch (e) {
-      // Ignore storage errors safely
-    }
+    } catch (e) {}
   }
 
   function getBestScore() {
@@ -991,7 +974,7 @@
   }
 
   /* =========================================================
-   * 3. WEB AUDIO ENGINE & 5 CHIPTUNE BGM TRACKS
+   * 3. WEB AUDIO ENGINE & 5 CHIPTUNE BGM TRACKS + OFF
    * ========================================================= */
   var audioCtx = null;
   var bgmTimer = null;
@@ -1458,7 +1441,7 @@
   }
 
   /* =========================================================
-   * 6. RENDERING (Perfect 30x30px 3D Beveled Squares)
+   * 6. RENDERING (Crisp 30x30px 3D Beveled Squares)
    * ========================================================= */
   function drawBevel(targetCtx, px, py, size, col) {
     var b = Math.max(2, Math.floor(size * 0.14));
@@ -1482,8 +1465,7 @@
     ctx.fillStyle = '#07080b';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle square grid guide
-    ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 1;
     for (var gx = 1; gx < COLS; gx++) {
       ctx.beginPath();
@@ -1498,7 +1480,6 @@
       ctx.stroke();
     }
 
-    // Locked blocks
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
         var cell = board[r][c];
@@ -1508,7 +1489,6 @@
       }
     }
 
-    // Active piece
     if (activePiece && state !== 'title') {
       var m = activePiece.matrix;
       for (var pr = 0; pr < m.length; pr++) {
@@ -1520,7 +1500,6 @@
       }
     }
 
-    // Confetti particles
     if (confetti.length > 0) {
       for (var i = confetti.length - 1; i >= 0; i--) {
         var p = confetti[i];
@@ -1539,7 +1518,7 @@
     nctx.fillStyle = '#06070a';
     nctx.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
     var m = SHAPES[nextPieceKey];
-    var sz = 20;
+    var sz = 18;
     var ox = Math.floor((nextCanvas.width - m[0].length * sz) / 2);
     var oy = Math.floor((nextCanvas.height - m.length * sz) / 2);
     for (var r = 0; r < m.length; r++) {
@@ -1725,14 +1704,16 @@
 
   window.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA') return; // Isolate typing in name box
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
     var k = e.key;
     if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'ArrowUp' || k === ' ') {
       e.preventDefault();
     }
     ensureAudio();
-    if (k === 'Enter') { handleStart(); return; }
+    if (k === 'Enter' || k === 'p' || k === 'P') { handleStart(); return; }
+    if (k === 'm' || k === 'M') { cycleMusic(); return; }
+    if (k === 's' || k === 'S') { toggleMode(); return; }
     if (state !== 'playing') return;
     if (k === 'ArrowLeft') moveHorizontal(-1);
     else if (k === 'ArrowRight') moveHorizontal(1);
@@ -1755,13 +1736,15 @@
 })();
 </script>
 
-<!-- Safe Service Worker Registration (skips on file://) -->
+<!-- Safe Service Worker Registration (try/catch & skips file://) -->
 <script>
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./service-worker.js').catch(function () {});
-    });
-  }
+  try {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+      });
+    }
+  } catch (e) {}
 </script>
 </body>
 </html>
