@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Super Tetris by "iFixJapan"</title>
+
+<!-- PWA / iPhone Support -->
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Super Tetris">
+<meta name="theme-color" content="#c8c8c8">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='28' fill='%23c8c8c8'/><rect x='22' y='22' width='136' height='136' rx='10' fill='%23111111'/><rect x='42' y='60' width='32' height='32' fill='%23ff3b3b' stroke='%23ffffff' stroke-width='2'/><rect x='74' y='60' width='32' height='32' fill='%23ff3b3b' stroke='%23ffffff' stroke-width='2'/><rect x='106' y='60' width='32' height='32' fill='%23ff3b3b' stroke='%23ffffff' stroke-width='2'/><rect x='74' y='92' width='32' height='32' fill='%23ff3b3b' stroke='%23ffffff' stroke-width='2'/></svg>">
+
+<style>
+  :root {
+    --shell-light: #d8d7d0;
+    --shell-mid: #bab9b2;
+    --shell-dark: #8c8b84;
+    --bezel: #2b2c30;
+    --accent-red: #9e1b32;
+    --accent-red-dark: #6e1021;
+    --bright-red: #ff3b3b;
+    --hud-yellow: #f8e71c;
+    --btn-red: #b51f37;
+    --btn-red-light: #d93850;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 20%, #3a3d45 0%, #1c1d22 70%, #111215 100%);
+    font-family: "Courier New", Courier, monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Retro Nintendo-style Handheld Console Shell */
+  .console {
+    position: relative;
+    width: min(96vw, 440px);
+    max-height: 98vh;
+    background: linear-gradient(145deg, var(--shell-light) 0%, var(--shell-mid) 60%, #a5a49d 100%);
+    border-radius: 18px 18px 44px 18px;
+    padding: 10px 14px 14px 14px;
+    box-shadow:
+      inset 3px 3px 6px rgba(255,255,255,0.65),
+      inset -4px -4px 8px rgba(0,0,0,0.28),
+      0 20px 50px rgba(0,0,0,0.65),
+      0 0 0 2px #7a7972;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.05s linear;
+  }
+
+  .console.shake {
+    animation: screenShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+
+  @keyframes screenShake {
+    10%, 90% { transform: translate3d(-3px, 2px, 0); }
+    20%, 80% { transform: translate3d(4px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 3px, 0); }
+    40%, 60% { transform: translate3d(6px, -3px, 0); }
+  }
+
+  .console-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    gap: 6px;
+  }
+
+  .brand-badge {
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    color: var(--accent-red);
+    text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    border: 2px solid var(--accent-red);
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mute-btn {
+    background: linear-gradient(180deg, #e5e4de, #b0afa8);
+    border: 1px solid #777670;
+    border-radius: 8px;
+    width: 30px;
+    height: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.7);
+    color: #333;
+    padding: 0;
+  }
+  .mute-btn:active { transform: translateY(1px); }
+
+  /* Dark Screen Bezel */
+  .screen-bezel {
+    position: relative;
+    background: linear-gradient(160deg, #3c3e44 0%, var(--bezel) 45%, #1e1f23 100%);
+    border-radius: 12px 12px 24px 12px;
+    padding: 8px 10px 10px 10px;
+    box-shadow:
+      inset 2px 2px 5px rgba(255,255,255,0.12),
+      inset -2px -2px 6px rgba(0,0,0,0.7),
+      0 2px 4px rgba(255,255,255,0.45);
+  }
+
+  .bezel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    gap: 8px;
+  }
+
+  .stripe {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent-red) 0%, #c92a42 50%, var(--accent-red-dark) 100%);
+  }
+
+  .bezel-title {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: #a9abb3;
+    white-space: nowrap;
+  }
+
+  .screen-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .power-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 18px;
+    flex-shrink: 0;
+  }
+
+  .power-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff8a8a, #d91c1c 60%, #730909);
+    box-shadow: 0 0 6px #ff2e2e;
+  }
+
+  .power-text {
+    font-size: 6px;
+    font-weight: 700;
+    color: #8f929b;
+  }
+
+  /* Pure Black LCD Screen */
+  .screen-wrap {
+    position: relative;
+    flex: 1;
+    background: #000000;
+    border: 3px solid #101114;
+    border-radius: 4px;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
+    overflow: hidden;
+    aspect-ratio: 19 / 21;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* 4-Line TETRIS Flash & Banner */
+  .tetris-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 224, 60, 0.55);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 8;
+  }
+  .tetris-flash.active {
+    animation: goldFlash 0.45s ease-out forwards;
+  }
+  @keyframes goldFlash {
+    0% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+
+  .tetris-banner {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 38%;
+    padding: 8px 6px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 3px solid #f8e71c;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #f8e71c;
+    text-shadow: 0 0 10px #ff8c00, 2px 2px 0 #b91c1c;
+    z-index: 9;
+    pointer-events: none;
+    display: none;
+  }
+  .tetris-banner.active {
+    display: block;
+    animation: bannerPop 1.3s ease-out forwards;
+  }
+  @keyframes bannerPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    15% { transform: scale(1.12); opacity: 1; color: #ffffff; }
+    30% { transform: scale(1); color: #f8e71c; }
+    45% { color: #ffffff; }
+    60% { color: #f8e71c; }
+    80% { opacity: 1; }
+    100% { transform: scale(1.05); opacity: 0; }
+  }
+
+  /* LCD Overlays */
+  .lcd-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+    color: var(--hud-yellow);
+    z-index: 10;
+  }
+  .lcd-overlay.hidden { display: none; }
+
+  .overlay-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin: 0 0 8px 0;
+    text-shadow: 2px 2px 0 #8a0000;
+  }
+
+  .overlay-sub {
+    font-size: 11px;
+    line-height: 1.5;
+    color: #ffffff;
+    margin: 0 0 8px 0;
+  }
+
+  .overlay-blink {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--hud-yellow);
+    animation: blink 1s steps(2, start) infinite;
+    margin-top: 5px;
+  }
+  @keyframes blink { to { opacity: 0.25; } }
+
+  .reward-canvas {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border: 2px solid var(--hud-yellow);
+    background: #060814;
+    image-rendering: pixelated;
+    margin: 4px 0;
+  }
+
+  /* Controls Deck */
+  .controls-deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px 0 6px;
+  }
+
+  .dpad {
+    position: relative;
+    width: 106px;
+    height: 106px;
+    flex-shrink: 0;
+  }
+
+  .dpad-btn {
+    position: absolute;
+    background: linear-gradient(145deg, #35373c, #1f2024);
+    border: 1px solid #141518;
+    color: #8c9099;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.45), inset 0 1px 1px rgba(255,255,255,0.18);
+    padding: 0;
+    touch-action: none;
+  }
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: linear-gradient(145deg, #1b1c20, #2e3035);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+    transform: scale(0.96);
+  }
+
+  .dpad-up { top: 0; left: 34px; width: 38px; height: 38px; border-radius: 6px 6px 0 0; }
+  .dpad-down { bottom: 0; left: 34px; width: 38px; height: 38px; border-radius: 0 0 6px 6px; }
+  .dpad-left { top: 34px; left: 0; width: 38px; height: 38px; border-radius: 6px 0 0 6px; }
+  .dpad-right { top: 34px; right: 0; width: 38px; height: 38px; border-radius: 0 6px 6px 0; }
+  .dpad-center {
+    position: absolute;
+    top: 34px; left: 34px; width: 38px; height: 38px;
+    background: #232428;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dpad-center::after {
+    content: "";
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #16171a, #2f3137);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+  }
+
+  .ab-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transform: rotate(-22deg);
+    margin-right: 4px;
+    padding: 6px 12px;
+    background: rgba(0,0,0,0.06);
+    border-radius: 999px;
+    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.18), 0 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .ab-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .ab-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, var(--btn-red-light), var(--btn-red) 62%, #7d1122);
+    border: 2px solid #590b17;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.42), inset 0 2px 3px rgba(255,255,255,0.35);
+    cursor: pointer;
+    touch-action: none;
+  }
+  .ab-btn:active, .ab-btn.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5), inset 0 2px 5px rgba(0,0,0,0.45);
+  }
+
+  .ab-label {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--accent-red);
+    letter-spacing: 1px;
+    transform: rotate(22deg);
+  }
+
+  /* Select, Music & Start Pill Buttons */
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 2px;
+  }
+
+  .pill-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transform: rotate(-16deg);
+  }
+
+  .pill-btn {
+    width: 48px;
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #5e5f66, #323338);
+    border: 1px solid #222326;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.25);
+    cursor: pointer;
+  }
+  .pill-btn:active, .pill-btn.pressed {
+    transform: translateY(1px);
+    background: #28292d;
+  }
+
+  .pill-label {
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #3f4045;
+  }
+
+  /* Subscribe Pill & Aligned Creator Credit Directly Below Pill Buttons */
+  .subscribe-block {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .subscribe-inner {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .subscribe-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 4px 10px;
+    color: var(--bright-red);
+    background: #1a1a1d;
+    border: 1.5px solid var(--bright-red);
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.35);
+    white-space: nowrap;
+  }
+  .subscribe-link:hover {
+    background: #2b1111;
+    box-shadow: 0 0 8px rgba(255, 59, 59, 0.55);
+  }
+
+  .creator-credit {
+    color: var(--bright-red);
+    font-size: 11px;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 0.4px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+    white-space: nowrap;
+  }
+
+  /* Bottom Keyboard Hint Legend */
+  .console-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2px;
+    text-align: center;
+  }
+
+  .hint-text {
+    font-size: 8.5px;
+    color: #3f3e39;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+  }
+
+  @media (max-height: 680px) {
+    .console { padding: 8px 10px 10px 10px; gap: 5px; }
+    .dpad { width: 92px; height: 92px; }
+    .dpad-up, .dpad-down { left: 29px; width: 34px; height: 34px; }
+    .dpad-left, .dpad-right { top: 29px; width: 34px; height: 34px; }
+    .dpad-center { top: 29px; left: 29px; width: 34px; height: 34px; }
+    .ab-btn { width: 38px; height: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="console" id="consoleShell">
+  <!-- Top Console Header -->
+  <div class="console-top">
+    <div class="brand-badge">Super Tetris by "iFixJapan"</div>
+    <button id="muteBtn" class="mute-btn" title="Toggle Sound" aria-label="Toggle Sound">
+      <svg id="soundIconOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="soundIconOff" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Dark Screen Bezel -->
+  <div class="screen-bezel">
+    <div class="bezel-header">
+      <div class="stripe"></div>
+      <div class="bezel-title">DOT MATRIX WITH STEREO SOUND</div>
+      <div class="stripe"></div>
+    </div>
+
+    <div class="screen-row">
+      <div class="power-col">
+        <div class="power-led"></div>
+        <div class="power-text">PWR</div>
+      </div>
+
+      <div class="screen-wrap">
+        <canvas id="gameCanvas" width="380" height="420"></canvas>
+        <div id="tetrisFlash" class="tetris-flash"></div>
+        <div id="tetrisBanner" class="tetris-banner">TETRIS!! I GOT YOU!</div>
+
+        <!-- Title / Ready Overlay -->
+        <div id="titleOverlay" class="lcd-overlay">
+          <h1 class="overlay-title">SUPER TETRIS</h1>
+          <p class="overlay-sub" id="modeDesc">
+            HALF-FULL MODE<br>
+            CLEAR EVERY BLOCK TO<br>
+            UNLOCK A PRESENT!
+          </p>
+          <div class="overlay-blink">PRESS START</div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pauseOverlay" class="lcd-overlay hidden">
+          <h2 class="overlay-title">PAUSED</h2>
+          <p class="overlay-sub">PRESS START TO RESUME</p>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="gameOverOverlay" class="lcd-overlay hidden">
+          <h2 class="overlay-title">GAME OVER</h2>
+          <p class="overlay-sub" id="finalStats">SCORE: 0<br>LINES: 0</p>
+          <div class="overlay-blink">PRESS START</div>
+        </div>
+
+        <!-- Victory Present Overlay -->
+        <div id="rewardOverlay" class="lcd-overlay hidden">
+          <h2 class="overlay-title" style="font-size:14px;">PRESENT UNLOCKED!</h2>
+          <canvas id="rewardCanvas" class="reward-canvas" width="160" height="120"></canvas>
+          <div id="rewardCaption" style="font-size:10px;color:#fff;margin-bottom:2px;">
+            APOLLO GOES TO THE MOON!
+          </div>
+          <div class="overlay-blink" style="font-size:10px;">PRESS START FOR NEXT STAGE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nintendo D-Pad & A/B Buttons -->
+  <div class="controls-deck">
+    <div class="dpad" id="dpad">
+      <button class="dpad-btn dpad-up" data-action="rotateCW" aria-label="Up / Rotate Clockwise">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 5 4 19 20 19"/></svg>
+      </button>
+      <button class="dpad-btn dpad-left" data-action="left" aria-label="Left">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 12 19 4 19 20"/></svg>
+      </button>
+      <button class="dpad-btn dpad-right" data-action="right" aria-label="Right">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 12 5 4 5 20"/></svg>
+      </button>
+      <button class="dpad-btn dpad-down" data-action="down" aria-label="Down / Soft Drop">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 19 4 5 20 5"/></svg>
+      </button>
+      <div class="dpad-center"></div>
+    </div>
+
+    <div class="ab-group">
+      <div class="ab-wrap">
+        <button class="ab-btn" id="btnB" data-action="rotateCCW" aria-label="B Button / Rotate Counter-Clockwise"></button>
+        <div class="ab-label">B</div>
+      </div>
+      <div class="ab-wrap">
+        <button class="ab-btn" id="btnA" data-action="rotateCW" aria-label="A Button / Rotate Clockwise"></button>
+        <div class="ab-label">A</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Select, Music & Start Pill Buttons -->
+  <div class="meta-row">
+    <div class="pill-wrap">
+      <button class="pill-btn" id="btnSelect" aria-label="Select Mode"></button>
+      <div class="pill-label">SELECT</div>
+    </div>
+    <div class="pill-wrap">
+      <button class="pill-btn" id="btnMusic" aria-label="Change Music"></button>
+      <div class="pill-label">MUSIC</div>
+    </div>
+    <div class="pill-wrap">
+      <button class="pill-btn" id="btnStart" aria-label="Start or Pause"></button>
+      <div class="pill-label">START</div>
+    </div>
+  </div>
+
+  <!-- Subscribe Link & Aligned Creator Credit Directly Below Pill Buttons -->
+  <div class="subscribe-block">
+    <div class="subscribe-inner">
+      <a class="subscribe-link" href="https://www.youtube.com/@iFixJapan?sub_confirmation=1" target="_blank" rel="noopener noreferrer">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#ff3b3b" aria-hidden="true">
+          <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+        </svg>
+        Please subscribe my channel for more games!
+      </a>
+      <div class="creator-credit">Game created by "iFixJapan"</div>
+    </div>
+  </div>
+
+  <!-- Very Bottom Keyboard Hint Legend -->
+  <div class="console-bottom">
+    <div class="hint-text">↑ / A / X: Rotate | ← →: Move | ↓: Soft Drop | Space: Hard Drop | M: Music</div>
+  </div>
+</div>
+
+<script>
+// Non-blocking global error handler
+window.onerror = function (msg, url, line) {
+  console.warn('Game recovered from error:', msg, 'at line', line);
+  return true;
+};
+
+(function () {
+  'use strict';
+
+  /* =========================================================
+   * 1. DOM REFERENCES
+   * ========================================================= */
+  var consoleShell = document.getElementById('consoleShell');
+  var canvas = document.getElementById('gameCanvas');
+  var ctx = canvas.getContext('2d');
+  var rewardCanvas = document.getElementById('rewardCanvas');
+  var rctx = rewardCanvas.getContext('2d');
+
+  var titleOverlay = document.getElementById('titleOverlay');
+  var pauseOverlay = document.getElementById('pauseOverlay');
+  var gameOverOverlay = document.getElementById('gameOverOverlay');
+  var rewardOverlay = document.getElementById('rewardOverlay');
+  var modeDesc = document.getElementById('modeDesc');
+  var finalStats = document.getElementById('finalStats');
+  var rewardCaption = document.getElementById('rewardCaption');
+  var tetrisFlash = document.getElementById('tetrisFlash');
+  var tetrisBanner = document.getElementById('tetrisBanner');
+
+  /* =========================================================
+   * 2. CONSTANTS & GAME STATE
+   * ========================================================= */
+  var COLS = 10;
+  var ROWS = 20;
+  var BLOCK = 20;
+  var BOARD_OFFSET_X = BLOCK;
+  var BOARD_OFFSET_Y = 0;
+
+  var MODE_HALF = 'HALF-FULL';
+  var MODE_NORMAL = 'NORMAL';
+
+  var COLORS = {
+    WALL: { base: '#6e7175', light: '#a2a5ab', dark: '#3c3e42' },
+    I: { base: '#00bcd4', light: '#66f0ff', dark: '#007c91' },
+    J: { base: '#2166f3', light: '#6fa0ff', dark: '#0d3ca3' },
+    L: { base: '#f57c00', light: '#ffb74d', dark: '#b25000' },
+    O: { base: '#e6d800', light: '#fff666', dark: '#9e9400' },
+    S: { base: '#22c55e', light: '#7ef0a3', dark: '#15803d' },
+    T: { base: '#a855f7', light: '#d8b4fe', dark: '#6b21a8' },
+    Z: { base: '#ef4444', light: '#fca5a5', dark: '#991b1b' }
+  };
+
+  var PIECE_KEYS = ['I', 'J', 'L', 'O', 'S', 'T', 'Z'];
+
+  var SHAPES = {
+    I: [
+      [0, 0, 0, 0],
+      [1, 1, 1, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0]
+    ],
+    J: [
+      [1, 0, 0],
+      [1, 1, 1],
+      [0, 0, 0]
+    ],
+    L: [
+      [0, 0, 1],
+      [1, 1, 1],
+      [0, 0, 0]
+    ],
+    O: [
+      [1, 1],
+      [1, 1]
+    ],
+    S: [
+      [0, 1, 1],
+      [1, 1, 0],
+      [0, 0, 0]
+    ],
+    T: [
+      [0, 1, 0],
+      [1, 1, 1],
+      [0, 0, 0]
+    ],
+    Z: [
+      [1, 1, 0],
+      [0, 1, 1],
+      [0, 0, 0]
+    ]
+  };
+
+  var board = [];
+  var activePiece = null;
+  var nextPieceKey = 'S';
+  var score = 0;
+  var lines = 0;
+  var level = 1;
+  var currentMode = MODE_HALF;
+  var state = 'title'; // 'title' | 'playing' | 'paused' | 'gameover' | 'reward'
+  var nextReward = 'apollo';
+  var rewardView = 'apollo';
+  var rewardAnimFrame = 0;
+  var confetti = [];
+
+  var dropCounter = 0;
+  var dropInterval = 700;
+  var lastTime = 0;
+
+  /* =========================================================
+   * 3. SAFE WEB AUDIO ENGINE & 5 CHIPTUNE BGM TRACKS
+   * ========================================================= */
+  var audioCtx = null;
+  var muted = false;
+  var bgmTimer = null;
+  var bgmStep = 0;
+  var currentTrackIndex = 0;
+
+  var BGM_NOTES = {
+    C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, Gs3: 207.65, A3: 220.00, B3: 246.94,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, Gs4: 415.30, A4: 440.00, B4: 493.88,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50,
+    R: 0
+  };
+
+  var BGM_TRACKS = [
+    {
+      name: '1 CLASSIC',
+      bpm: 152,
+      wave: 'square',
+      bassWave: 'triangle',
+      melody: [
+        'E5','E5','B4','C5','D5','D5','C5','B4', 'A4','A4','A4','C5','E5','E5','D5','C5',
+        'B4','B4','B4','C5','D5','D5','E5','E5', 'C5','C5','A4','A4','A4','R','R','R',
+        'D5','D5','F5','A5','A5','G5','F5','E5', 'C5','C5','E5','D5','C5','B4','B4','C5',
+        'D5','D5','E5','E5','C5','C5','A4','A4', 'A4','R','E4','R','A4','R','R','R'
+      ],
+      bass: [
+        'E3','R','E3','R','E3','R','E3','R', 'A3','R','A3','R','A3','R','A3','R',
+        'Gs3','R','Gs3','R','E3','R','E3','R', 'A3','R','A3','R','A3','R','E3','R',
+        'D3','R','D3','R','D3','R','D3','R', 'C3','R','C3','R','C3','R','C3','R',
+        'B3','R','E3','R','A3','R','E3','R', 'A3','R','A3','R','A3','R','R','R'
+      ]
+    },
+    {
+      name: '2 RUSH',
+      bpm: 168,
+      wave: 'sawtooth',
+      bassWave: 'square',
+      melody: [
+        'C5','E5','G5','C6','G5','E5','C5','E5', 'D5','F5','A5','D5','F5','A5','G5','F5',
+        'E5','G5','B5','G5','E5','G5','C6','B5', 'A5','G5','F5','E5','D5','C5','B4','G4'
+      ],
+      bass: [
+        'C3','C3','G3','C3','C3','C3','G3','C3', 'D3','D3','A3','D3','D3','D3','A3','D3',
+        'E3','E3','B3','E3','E3','E3','B3','E3', 'F3','F3','G3','G3','C3','G3','C3','R'
+      ]
+    },
+    {
+      name: '3 VICTORY',
+      bpm: 146,
+      wave: 'square',
+      bassWave: 'sawtooth',
+      melody: [
+        'G4','G4','C5','R','G4','C5','E5','R', 'D5','E5','F5','E5','D5','C5','B4','R',
+        'A4','A4','D5','R','A4','D5','F5','R', 'E5','F5','G5','F5','E5','D5','C5','R'
+      ],
+      bass: [
+        'C3','R','C3','G3','C3','R','C3','G3', 'G3','R','G3','D3','G3','R','G3','D3',
+        'F3','R','F3','C3','F3','R','F3','C3', 'G3','R','G3','B3','C3','G3','C3','R'
+      ]
+    },
+    {
+      name: '4 BEACH',
+      bpm: 140,
+      wave: 'triangle',
+      bassWave: 'triangle',
+      melody: [
+        'C5','R','E5','G5','R','E5','A5','G5', 'F5','R','D5','F5','R','A5','G5','F5',
+        'E5','R','C5','E5','R','G5','F5','E5', 'D5','R','B4','G4','R','B4','C5','R'
+      ],
+      bass: [
+        'C3','R','R','G3','R','C3','G3','R', 'F3','R','R','C3','R','F3','C3','R',
+        'C3','R','R','G3','R','C3','G3','R', 'G3','R','R','D3','R','G3','C3','R'
+      ]
+    },
+    {
+      name: '5 TURBO',
+      bpm: 186,
+      wave: 'square',
+      bassWave: 'square',
+      melody: [
+        'A4','C5','E5','A5','G5','E5','C5','E5', 'F4','A4','C5','F5','E5','C5','A4','C5',
+        'G4','B4','D5','G5','F5','D5','B4','D5', 'E4','Gs4','B4','E5','D5','B4','A4','R'
+      ],
+      bass: [
+        'A3','A3','A3','E3','A3','A3','A3','E3', 'F3','F3','F3','C3','F3','F3','F3','C3',
+        'G3','G3','G3','D3','G3','G3','G3','D3', 'E3','E3','E3','B3','E3','E3','A3','R'
+      ]
+    },
+    {
+      name: 'OFF',
+      bpm: 120,
+      wave: 'square',
+      bassWave: 'triangle',
+      melody: [],
+      bass: []
+    }
+  ];
+
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+    } catch (e) {
+      // Safe fallback
+    }
+  }
+
+  function playTone(freq, duration, type, volume, slideTo) {
+    if (muted) return;
+    try {
+      ensureAudio();
+      if (!audioCtx || !freq || freq <= 0) return;
+      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || 'square';
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + duration);
+      }
+      gain.gain.setValueAtTime(volume || 0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {
+      // Safe fallback
+    }
+  }
+
+  function playPercussion(step) {
+    if (muted || !audioCtx) return;
+    try {
+      if (step % 4 === 0) {
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.08);
+        g.gain.setValueAtTime(0.07, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+    } catch (e) {
+      // Safe fallback
+    }
+  }
+
+  function playTetrisBoomBlaster() {
+    if (muted) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      // 3 descending BOOM-BOOM-BOOM bass explosions
+      var booms = [0, 140, 280];
+      booms.forEach(function (delay, i) {
+        setTimeout(function () {
+          playTone(155 - i * 18, 0.24, 'sawtooth', 0.14, 34);
+          playTone(110 - i * 12, 0.28, 'sine', 0.16, 28);
+        }, delay);
+      });
+      // Rising arcade blaster sweep
+      setTimeout(function () {
+        playTone(220, 0.35, 'square', 0.09, 1320);
+      }, 360);
+      // Celebratory chord fanfare
+      var chord = [523.25, 659.25, 783.99, 1046.50];
+      setTimeout(function () {
+        chord.forEach(function (freq) {
+          playTone(freq, 0.42, 'square', 0.06);
+        });
+      }, 640);
+    } catch (e) {
+      // Safe fallback
+    }
+  }
+
+  var SFX = {
+    move: function () { playTone(190, 0.04, 'square', 0.04); },
+    rotate: function () { playTone(340, 0.06, 'square', 0.05, 510); },
+    lock: function () { playTone(110, 0.08, 'triangle', 0.07, 65); },
+    select: function () { playTone(440, 0.06, 'square', 0.05, 660); },
+    clear: function (count) {
+      if (count >= 4) {
+        playTetrisBoomBlaster();
+        return;
+      }
+      var base = 360 + count * 60;
+      for (var i = 0; i < 3; i++) {
+        (function (idx) {
+          setTimeout(function () { playTone(base + idx * 110, 0.09, 'square', 0.06); }, idx * 55);
+        })(i);
+      }
+    },
+    victory: function () {
+      var notes = [523, 659, 784, 1046, 784, 1046];
+      var times = [0, 110, 220, 340, 480, 590];
+      notes.forEach(function (n, i) {
+        setTimeout(function () { playTone(n, 0.14, 'square', 0.07); }, times[i]);
+      });
+    },
+    gameOver: function () {
+      var notes = [330, 294, 262, 196];
+      notes.forEach(function (n, i) {
+        setTimeout(function () { playTone(n, 0.18, 'sawtooth', 0.06); }, i * 160);
+      });
+    }
+  };
+
+  function stopBGM() {
+    if (bgmTimer !== null) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function startBGM() {
+    stopBGM();
+    var track = BGM_TRACKS[currentTrackIndex];
+    if (muted || !track || track.name === 'OFF' || track.melody.length === 0) return;
+    ensureAudio();
+    var stepMs = (60 / track.bpm / 2) * 1000;
+    bgmStep = 0;
+
+    function tick() {
+      if (muted || state !== 'playing') return;
+      var mKey = track.melody[bgmStep % track.melody.length];
+      var bKey = track.bass[bgmStep % track.bass.length];
+      var mFreq = BGM_NOTES[mKey] || 0;
+      var bFreq = BGM_NOTES[bKey] || 0;
+      var dur = (stepMs / 1000) * 0.82;
+      if (mFreq > 0) playTone(mFreq, dur, track.wave, 0.032);
+      if (bFreq > 0) playTone(bFreq, dur, track.bassWave, 0.036);
+      playPercussion(bgmStep);
+      bgmStep++;
+    }
+
+    tick();
+    bgmTimer = setInterval(tick, stepMs);
+  }
+
+  function cycleMusic() {
+    ensureAudio();
+    currentTrackIndex = (currentTrackIndex + 1) % BGM_TRACKS.length;
+    SFX.select();
+    if (state === 'playing') startBGM();
+    else stopBGM();
+    draw();
+  }
+
+  /* =========================================================
+   * 4. 4-LINE CELEBRATION EFFECTS (Shake, Flash, Confetti)
+   * ========================================================= */
+  function triggerTetrisCelebration() {
+    consoleShell.classList.remove('shake');
+    tetrisFlash.classList.remove('active');
+    tetrisBanner.classList.remove('active');
+    void consoleShell.offsetWidth; // trigger reflow to restart animations
+    consoleShell.classList.add('shake');
+    tetrisFlash.classList.add('active');
+    tetrisBanner.classList.add('active');
+
+    var palette = ['#ff3b3b', '#f8e71c', '#00f0ff', '#22c55e', '#a855f7', '#ffffff', '#ff9800'];
+    confetti = [];
+    for (var i = 0; i < 48; i++) {
+      confetti.push({
+        x: BOARD_OFFSET_X + (COLS * BLOCK) / 2 + (Math.random() - 0.5) * 40,
+        y: ROWS * BLOCK * 0.45 + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -3 - Math.random() * 6,
+        size: 3 + Math.floor(Math.random() * 4),
+        color: palette[i % palette.length],
+        life: 60 + Math.floor(Math.random() * 35)
+      });
+    }
+  }
+
+  function updateAndDrawConfetti() {
+    if (confetti.length === 0) return;
+    for (var i = confetti.length - 1; i >= 0; i--) {
+      var p = confetti[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22;
+      p.life--;
+      if (p.life <= 0) {
+        confetti.splice(i, 1);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      }
+    }
+  }
+
+  /* =========================================================
+   * 5. BOARD & PIECE LOGIC
+   * ========================================================= */
+  function createEmptyBoard() {
+    var grid = [];
+    for (var r = 0; r < ROWS; r++) {
+      var row = [];
+      for (var c = 0; c < COLS; c++) row.push(null);
+      grid.push(row);
+    }
+    return grid;
+  }
+
+  function populateHalfFullBoard() {
+    for (var r = 10; r < ROWS; r++) {
+      var gaps = 1 + Math.floor(Math.random() * 3);
+      var gapSet = {};
+      var added = 0;
+      while (added < gaps) {
+        var gx = Math.floor(Math.random() * COLS);
+        if (!gapSet[gx]) {
+          gapSet[gx] = true;
+          added++;
+        }
+      }
+      for (var c = 0; c < COLS; c++) {
+        if (!gapSet[c]) {
+          board[r][c] = PIECE_KEYS[Math.floor(Math.random() * PIECE_KEYS.length)];
+        }
+      }
+    }
+  }
+
+  function isBoardCompletelyEmpty() {
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        if (board[r][c] !== null) return false;
+      }
+    }
+    return true;
+  }
+
+  function cloneMatrix(mat) {
+    var out = [];
+    for (var r = 0; r < mat.length; r++) out.push(mat[r].slice());
+    return out;
+  }
+
+  function rotateMatrixCW(mat) {
+    var h = mat.length;
+    var w = mat[0].length;
+    var res = [];
+    for (var c = 0; c < w; c++) {
+      var row = [];
+      for (var r = h - 1; r >= 0; r--) row.push(mat[r][c]);
+      res.push(row);
+    }
+    return res;
+  }
+
+  function rotateMatrixCCW(mat) {
+    var h = mat.length;
+    var w = mat[0].length;
+    var res = [];
+    for (var c = w - 1; c >= 0; c--) {
+      var row = [];
+      for (var r = 0; r < h; r++) row.push(mat[r][c]);
+      res.push(row);
+    }
+    return res;
+  }
+
+  function randomPieceKey() {
+    return PIECE_KEYS[Math.floor(Math.random() * PIECE_KEYS.length)];
+  }
+
+  function spawnPiece(key) {
+    var k = key || randomPieceKey();
+    var mat = cloneMatrix(SHAPES[k]);
+    return {
+      key: k,
+      matrix: mat,
+      x: Math.floor((COLS - mat[0].length) / 2),
+      y: 0
+    };
+  }
+
+  function collides(piece, dx, dy, testMatrix) {
+    var mat = testMatrix || piece.matrix;
+    for (var r = 0; r < mat.length; r++) {
+      for (var c = 0; c < mat[r].length; c++) {
+        if (!mat[r][c]) continue;
+        var nx = piece.x + c + dx;
+        var ny = piece.y + r + dy;
+        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+        if (ny >= 0 && board[ny][nx] !== null) return true;
+      }
+    }
+    return false;
+  }
+
+  function moveHorizontal(dir) {
+    if (state !== 'playing' || !activePiece) return;
+    if (!collides(activePiece, dir, 0)) {
+      activePiece.x += dir;
+      SFX.move();
+      draw();
+    }
+  }
+
+  function rotatePiece(cw) {
+    if (state !== 'playing' || !activePiece) return;
+    var rotated = cw ? rotateMatrixCW(activePiece.matrix) : rotateMatrixCCW(activePiece.matrix);
+    var kicks = [0, -1, 1, -2, 2];
+    for (var i = 0; i < kicks.length; i++) {
+      var k = kicks[i];
+      if (!collides(activePiece, k, 0, rotated)) {
+        activePiece.matrix = rotated;
+        activePiece.x += k;
+        SFX.rotate();
+        draw();
+        return;
+      }
+    }
+  }
+
+  function softDrop() {
+    if (state !== 'playing' || !activePiece) return;
+    if (!collides(activePiece, 0, 1)) {
+      activePiece.y++;
+      score += 1;
+      dropCounter = 0;
+    } else {
+      lockPiece();
+    }
+    draw();
+  }
+
+  function hardDrop() {
+    if (state !== 'playing' || !activePiece) return;
+    var dropped = 0;
+    while (!collides(activePiece, 0, 1)) {
+      activePiece.y++;
+      dropped++;
+    }
+    score += dropped * 2;
+    lockPiece();
+    draw();
+  }
+
+  function clearFullLines() {
+    var cleared = 0;
+    for (var r = ROWS - 1; r >= 0; r--) {
+      var full = true;
+      for (var c = 0; c < COLS; c++) {
+        if (board[r][c] === null) {
+          full = false;
+          break;
+        }
+      }
+      if (full) {
+        board.splice(r, 1);
+        var emptyRow = [];
+        for (var k = 0; k < COLS; k++) emptyRow.push(null);
+        board.unshift(emptyRow);
+        cleared++;
+        r++;
+      }
+    }
+    if (cleared > 0) {
+      lines += cleared;
+      var linePoints = [0, 100, 300, 500, 800];
+      score += (linePoints[cleared] || 800) * level;
+      level = 1 + Math.floor(lines / 10);
+      dropInterval = Math.max(120, 700 - (level - 1) * 55);
+      SFX.clear(cleared);
+      if (cleared >= 4) {
+        triggerTetrisCelebration();
+      }
+    }
+  }
+
+  function lockPiece() {
+    var mat = activePiece.matrix;
+    for (var r = 0; r < mat.length; r++) {
+      for (var c = 0; c < mat[r].length; c++) {
+        if (!mat[r][c]) continue;
+        var ny = activePiece.y + r;
+        var nx = activePiece.x + c;
+        if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+          board[ny][nx] = activePiece.key;
+        }
+      }
+    }
+    SFX.lock();
+    clearFullLines();
+
+    // Win Condition Check
+    var wonHalf = currentMode === MODE_HALF && isBoardCompletelyEmpty();
+    var wonNormal = currentMode === MODE_NORMAL && lines >= 10;
+    if (wonHalf || wonNormal) {
+      var present = nextReward;
+      nextReward = nextReward === 'apollo' ? 'girl' : 'apollo';
+      triggerReward(present);
+      return;
+    }
+
+    activePiece = spawnPiece(nextPieceKey);
+    nextPieceKey = randomPieceKey();
+    if (collides(activePiece, 0, 0)) {
+      triggerGameOver();
+    }
+  }
+
+  /* =========================================================
+   * 6. STATE TRANSITIONS
+   * ========================================================= */
+  function hideAllOverlays() {
+    titleOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    rewardOverlay.classList.add('hidden');
+  }
+
+  function updateModeDesc() {
+    if (currentMode === MODE_HALF) {
+      modeDesc.innerHTML = 'HALF-FULL MODE<br>CLEAR EVERY BLOCK TO<br>UNLOCK A PRESENT!';
+    } else {
+      modeDesc.innerHTML = 'NORMAL MODE<br>CLEAR 10 LINES TO<br>UNLOCK A PRESENT!';
+    }
+  }
+
+  function startNewGame() {
+    board = createEmptyBoard();
+    if (currentMode === MODE_HALF) populateHalfFullBoard();
+    score = 0;
+    lines = 0;
+    level = 1;
+    confetti = [];
+    dropInterval = 700;
+    dropCounter = 0;
+    activePiece = spawnPiece('T');
+    nextPieceKey = randomPieceKey();
+    state = 'playing';
+    hideAllOverlays();
+    SFX.select();
+    startBGM();
+    lastTime = performance.now();
+    draw();
+  }
+
+  function toggleSelectMode() {
+    if (state === 'playing' || state === 'paused') return;
+    currentMode = currentMode === MODE_HALF ? MODE_NORMAL : MODE_HALF;
+    SFX.select();
+    updateModeDesc();
+    board = createEmptyBoard();
+    if (currentMode === MODE_HALF) populateHalfFullBoard();
+    draw();
+  }
+
+  function handleStartButton() {
+    ensureAudio();
+    if (state === 'title' || state === 'gameover' || state === 'reward') {
+      startNewGame();
+    } else if (state === 'playing') {
+      state = 'paused';
+      stopBGM();
+      pauseOverlay.classList.remove('hidden');
+      SFX.select();
+    } else if (state === 'paused') {
+      state = 'playing';
+      pauseOverlay.classList.add('hidden');
+      lastTime = performance.now();
+      startBGM();
+      SFX.select();
+    }
+  }
+
+  function triggerGameOver() {
+    state = 'gameover';
+    stopBGM();
+    SFX.gameOver();
+    finalStats.innerHTML = 'SCORE: ' + score + '<br>LINES: ' + lines;
+    hideAllOverlays();
+    gameOverOverlay.classList.remove('hidden');
+  }
+
+  function triggerReward(which) {
+    state = 'reward';
+    stopBGM();
+    rewardView = which;
+    rewardAnimFrame = 0;
+    rewardCaption.textContent = rewardView === 'apollo'
+      ? 'APOLLO GOES TO THE MOON!'
+      : 'BIKINI GIRL AT THE BEACH!';
+    hideAllOverlays();
+    rewardOverlay.classList.remove('hidden');
+    SFX.victory();
+  }
+
+  /* =========================================================
+   * 7. RENDERING (3D Beveled Blocks + Right-Side HUD)
+   * ========================================================= */
+  function drawBevelBlock(px, py, size, colorSet) {
+    var b = Math.max(2, Math.floor(size * 0.14));
+    ctx.fillStyle = colorSet.base;
+    ctx.fillRect(px, py, size, size);
+
+    ctx.fillStyle = colorSet.light;
+    ctx.fillRect(px, py, size, b);
+    ctx.fillRect(px, py, b, size);
+
+    ctx.fillStyle = colorSet.dark;
+    ctx.fillRect(px, py + size - b, size, b);
+    ctx.fillRect(px + size - b, py, b, size);
+
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+  }
+
+  function draw() {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 3D beveled gray stone border walls around 10x20 playfield
+    for (var r = 0; r < ROWS; r++) {
+      drawBevelBlock(0, r * BLOCK, BLOCK, COLORS.WALL);
+      drawBevelBlock((COLS + 1) * BLOCK, r * BLOCK, BLOCK, COLORS.WALL);
+    }
+    for (var c = 0; c < COLS + 2; c++) {
+      drawBevelBlock(c * BLOCK, ROWS * BLOCK, BLOCK, COLORS.WALL);
+    }
+
+    // Locked blocks
+    for (var row = 0; row < ROWS; row++) {
+      for (var col = 0; col < COLS; col++) {
+        var cell = board[row][col];
+        if (cell && COLORS[cell]) {
+          drawBevelBlock(BOARD_OFFSET_X + col * BLOCK, BOARD_OFFSET_Y + row * BLOCK, BLOCK, COLORS[cell]);
+        }
+      }
+    }
+
+    // Active falling piece
+    if (activePiece && state !== 'title') {
+      var mat = activePiece.matrix;
+      for (var pr = 0; pr < mat.length; pr++) {
+        for (var pc = 0; pc < mat[pr].length; pc++) {
+          if (mat[pr][pc] && activePiece.y + pr >= 0) {
+            drawBevelBlock(
+              BOARD_OFFSET_X + (activePiece.x + pc) * BLOCK,
+              BOARD_OFFSET_Y + (activePiece.y + pr) * BLOCK,
+              BLOCK,
+              COLORS[activePiece.key]
+            );
+          }
+        }
+      }
+    }
+
+    // Confetti particles
+    updateAndDrawConfetti();
+
+    // Right-side yellow/white HUD
+    var hudX = (COLS + 2) * BLOCK + 12;
+    ctx.textBaseline = 'top';
+
+    ctx.fillStyle = '#f8e71c';
+    ctx.font = 'bold 14px "Courier New", Courier, monospace';
+    ctx.fillText('SCORE', hudX, 18);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(String(score), hudX, 36);
+
+    ctx.fillStyle = '#f8e71c';
+    ctx.fillText('LINES', hudX, 66);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(String(lines), hudX, 84);
+
+    ctx.fillStyle = '#f8e71c';
+    ctx.fillText('LEVEL', hudX, 114);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(String(level), hudX, 132);
+
+    ctx.fillStyle = '#f8e71c';
+    ctx.fillText('NEXT', hudX, 166);
+
+    var nextMat = SHAPES[nextPieceKey];
+    var pSize = 18;
+    var pX = hudX + 6;
+    var pY = 192;
+    for (var nr = 0; nr < nextMat.length; nr++) {
+      for (var nc = 0; nc < nextMat[nr].length; nc++) {
+        if (nextMat[nr][nc]) {
+          drawBevelBlock(pX + nc * pSize, pY + nr * pSize, pSize, COLORS[nextPieceKey]);
+        }
+      }
+    }
+
+    ctx.fillStyle = '#f8e71c';
+    ctx.font = 'bold 13px "Courier New", Courier, monospace';
+    ctx.fillText('MODE', hudX, 274);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px "Courier New", Courier, monospace';
+    ctx.fillText(currentMode, hudX, 292);
+
+    ctx.fillStyle = '#f8e71c';
+    ctx.font = 'bold 13px "Courier New", Courier, monospace';
+    ctx.fillText('BGM', hudX, 328);
+    ctx.fillStyle = '#73ffff';
+    ctx.font = 'bold 12px "Courier New", Courier, monospace';
+    ctx.fillText(BGM_TRACKS[currentTrackIndex].name, hudX, 346);
+  }
+
+  /* =========================================================
+   * 8. ANIMATED VICTORY PRESENTS (Apollo & Beach Girl)
+   * ========================================================= */
+  function drawRewardScene() {
+    rewardAnimFrame++;
+    var w = rewardCanvas.width;
+    var h = rewardCanvas.height;
+
+    if (rewardView === 'apollo') {
+      rctx.fillStyle = '#040617';
+      rctx.fillRect(0, 0, w, h);
+
+      for (var i = 0; i < 28; i++) {
+        var sx = (i * 37) % w;
+        var sy = (i * 23) % (h - 20);
+        rctx.fillStyle = ((rewardAnimFrame + i * 7) % 30) < 20 ? '#ffffff' : '#6c7a9c';
+        rctx.fillRect(sx, sy, 2, 2);
+      }
+
+      // Cratered Moon
+      rctx.fillStyle = '#e8e4c9';
+      rctx.beginPath();
+      rctx.arc(124, 32, 20, 0, Math.PI * 2);
+      rctx.fill();
+      rctx.fillStyle = '#c2bc9b';
+      rctx.fillRect(114, 22, 6, 5);
+      rctx.fillRect(128, 28, 7, 6);
+      rctx.fillRect(118, 38, 5, 4);
+
+      rctx.fillStyle = '#3a3a45';
+      rctx.fillRect(0, h - 14, w, 14);
+      rctx.fillStyle = '#606070';
+      rctx.fillRect(42, h - 20, 44, 6);
+
+      var lift = rewardAnimFrame % 95;
+      var rx = 56;
+      var ry = h - 54 - lift * 0.85;
+
+      // Fire particles
+      var flameH = 12 + (rewardAnimFrame % 6) * 2;
+      rctx.fillStyle = '#ff3b00';
+      rctx.fillRect(rx + 4, ry + 34, 8, flameH);
+      rctx.fillStyle = '#ffd500';
+      rctx.fillRect(rx + 6, ry + 34, 4, flameH - 4);
+      for (var p = 0; p < 5; p++) {
+        var py = ry + 38 + ((rewardAnimFrame * 2 + p * 7) % 18);
+        var px = rx + 2 + ((p * 5 + rewardAnimFrame) % 12);
+        rctx.fillStyle = p % 2 === 0 ? '#ff6a00' : '#ffff66';
+        rctx.fillRect(px, py, 2, 2);
+      }
+
+      // Rocket body
+      rctx.fillStyle = '#d91c1c';
+      rctx.fillRect(rx + 4, ry, 8, 4);
+      rctx.fillRect(rx + 2, ry + 4, 12, 4);
+      rctx.fillStyle = '#f0f0f5';
+      rctx.fillRect(rx + 2, ry + 8, 12, 24);
+      rctx.fillStyle = '#1b5cd6';
+      rctx.fillRect(rx + 5, ry + 14, 6, 6);
+      rctx.fillStyle = '#d91c1c';
+      rctx.fillRect(rx - 4, ry + 26, 6, 8);
+      rctx.fillRect(rx + 14, ry + 26, 6, 8);
+    } else {
+      rctx.fillStyle = '#38bdf8';
+      rctx.fillRect(0, 0, w, 62);
+
+      rctx.fillStyle = '#facc15';
+      rctx.beginPath();
+      rctx.arc(28, 24, 14, 0, Math.PI * 2);
+      rctx.fill();
+
+      rctx.fillStyle = '#0284c7';
+      rctx.fillRect(0, 62, w, 24);
+      rctx.fillStyle = '#e0f2fe';
+      var waveOffset = Math.floor(rewardAnimFrame / 10) % 16;
+      for (var wx = -16; wx < w + 16; wx += 24) {
+        rctx.fillRect(wx + waveOffset, 68, 12, 2);
+        rctx.fillRect(wx - waveOffset + 12, 76, 10, 2);
+      }
+
+      rctx.fillStyle = '#fde68a';
+      rctx.fillRect(0, 86, w, 34);
+      rctx.fillStyle = '#f59e0b';
+      rctx.fillRect(0, 86, w, 2);
+
+      // Palm tree
+      rctx.fillStyle = '#92400e';
+      rctx.fillRect(130, 38, 8, 56);
+      rctx.fillStyle = '#16a34a';
+      rctx.fillRect(110, 26, 26, 6);
+      rctx.fillRect(134, 24, 22, 6);
+      rctx.fillRect(116, 18, 22, 6);
+      rctx.fillRect(136, 30, 18, 5);
+
+      // Beach Girl in bikini waving
+      var gx = 64;
+      var gy = 30;
+      var waveUp = Math.floor(rewardAnimFrame / 12) % 2 === 0;
+
+      rctx.fillStyle = '#6d3214';
+      rctx.fillRect(gx - 2, gy + 4, 30, 28);
+      rctx.fillStyle = '#ffd2a6';
+      rctx.fillRect(gx + 3, gy + 8, 20, 18);
+      rctx.fillStyle = '#6d3214';
+      rctx.fillRect(gx + 2, gy + 4, 22, 6);
+
+      // Sunglasses
+      rctx.fillStyle = '#111827';
+      rctx.fillRect(gx + 5, gy + 13, 7, 5);
+      rctx.fillRect(gx + 14, gy + 13, 7, 5);
+      rctx.fillRect(gx + 12, gy + 14, 2, 2);
+
+      // Smile
+      rctx.fillStyle = '#be123c';
+      rctx.fillRect(gx + 10, gy + 21, 6, 2);
+
+      // Body
+      rctx.fillStyle = '#ffd2a6';
+      rctx.fillRect(gx + 10, gy + 26, 6, 4);
+      rctx.fillRect(gx + 4, gy + 30, 18, 24);
+
+      // Bikini
+      rctx.fillStyle = '#f43f5e';
+      rctx.fillRect(gx + 4, gy + 32, 18, 7);
+      rctx.fillRect(gx + 4, gy + 48, 18, 7);
+      rctx.fillRect(gx + 7, gy + 55, 12, 3);
+
+      // Waving arm
+      rctx.fillStyle = '#ffd2a6';
+      if (waveUp) {
+        rctx.fillRect(gx - 3, gy + 22, 6, 12);
+        rctx.fillRect(gx - 5, gy + 16, 5, 8);
+      } else {
+        rctx.fillRect(gx - 3, gy + 26, 6, 12);
+        rctx.fillRect(gx - 7, gy + 20, 5, 8);
+      }
+      rctx.fillRect(gx + 22, gy + 31, 6, 14);
+
+      // Legs
+      rctx.fillRect(gx + 5, gy + 58, 6, 22);
+      rctx.fillRect(gx + 15, gy + 58, 6, 22);
+    }
+  }
+
+  /* =========================================================
+   * 9. MAIN GAME LOOP
+   * ========================================================= */
+  function gameLoop(time) {
+    try {
+      var now = time || 0;
+      var dt = now - lastTime;
+      lastTime = now;
+
+      if (state === 'playing') {
+        dropCounter += dt;
+        var needRedraw = confetti.length > 0;
+        if (dropCounter >= dropInterval) {
+          dropCounter = 0;
+          if (!collides(activePiece, 0, 1)) {
+            activePiece.y++;
+          } else {
+            lockPiece();
+          }
+          needRedraw = true;
+        }
+        if (needRedraw) draw();
+      } else if (state === 'reward') {
+        drawRewardScene();
+      }
+    } catch (e) {
+      console.warn('Loop recovered:', e);
+    }
+    requestAnimationFrame(gameLoop);
+  }
+
+  /* =========================================================
+   * 10. INPUT HANDLING (Touch, Mouse & Windows Keyboard)
+   * ========================================================= */
+  function bindHoldButton(btn, actionFn, repeatable) {
+    var repeatTimer = null;
+    var repeatInterval = null;
+
+    function start(e) {
+      e.preventDefault();
+      ensureAudio();
+      btn.classList.add('pressed');
+      actionFn();
+      if (repeatable) {
+        repeatTimer = setTimeout(function () {
+          repeatInterval = setInterval(actionFn, 75);
+        }, 170);
+      }
+    }
+
+    function stop(e) {
+      e.preventDefault();
+      btn.classList.remove('pressed');
+      clearTimeout(repeatTimer);
+      clearInterval(repeatInterval);
+    }
+
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointerleave', stop);
+    btn.addEventListener('pointercancel', stop);
+  }
+
+  var actionButtons = document.querySelectorAll('[data-action]');
+  for (var i = 0; i < actionButtons.length; i++) {
+    var btn = actionButtons[i];
+    var act = btn.getAttribute('data-action');
+    if (act === 'left') bindHoldButton(btn, function () { moveHorizontal(-1); }, true);
+    else if (act === 'right') bindHoldButton(btn, function () { moveHorizontal(1); }, true);
+    else if (act === 'down') bindHoldButton(btn, softDrop, true);
+    else if (act === 'rotateCW') bindHoldButton(btn, function () { rotatePiece(true); }, false);
+    else if (act === 'rotateCCW') bindHoldButton(btn, function () { rotatePiece(false); }, false);
+  }
+
+  document.getElementById('btnStart').addEventListener('click', handleStartButton);
+  document.getElementById('btnSelect').addEventListener('click', toggleSelectMode);
+  document.getElementById('btnMusic').addEventListener('click', cycleMusic);
+
+  document.getElementById('muteBtn').addEventListener('click', function () {
+    muted = !muted;
+    document.getElementById('soundIconOn').style.display = muted ? 'none' : 'block';
+    document.getElementById('soundIconOff').style.display = muted ? 'block' : 'none';
+    if (muted) stopBGM();
+    else if (state === 'playing') startBGM();
+  });
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowDown' || k === 'ArrowUp' || k === ' ') {
+      e.preventDefault();
+    }
+    ensureAudio();
+
+    if (k === 'Enter' || k === 'p' || k === 'P') { handleStartButton(); return; }
+    if (k === 'Shift') { toggleSelectMode(); return; }
+    if (k === 'm' || k === 'M') { cycleMusic(); return; }
+
+    if (state !== 'playing') return;
+
+    if (k === 'ArrowLeft') moveHorizontal(-1);
+    else if (k === 'ArrowRight') moveHorizontal(1);
+    else if (k === 'ArrowDown') softDrop();
+    else if (k === 'ArrowUp' || k === 'a' || k === 'A' || k === 'x' || k === 'X') rotatePiece(true);
+    else if (k === 'b' || k === 'B' || k === 'z' || k === 'Z') rotatePiece(false);
+    else if (k === ' ') hardDrop();
+  });
+
+  /* =========================================================
+   * 11. INITIALIZE
+   * ========================================================= */
+  board = createEmptyBoard();
+  populateHalfFullBoard();
+  updateModeDesc();
+  draw();
+  lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+})();
+</script>
+
+<!-- Safe Service Worker Registration (HTTPS / localhost only) -->
+<script>
+  try {
+    if (
+      'serviceWorker' in navigator &&
+      (location.protocol === 'https:' ||
+        location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1')
+    ) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+      });
+    }
+  } catch (e) {
+    // Ignore SW errors in preview/file:// contexts
+  }
+</script>
+</body>
+</html>
